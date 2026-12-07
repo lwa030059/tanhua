@@ -28,3 +28,7 @@ tanhua:
     endpoint: oss-cn-beijing.aliyuncs.com
     bucketName: tanhua001
     url: https://tanhua001.oss-cn-beijing.aliyuncs.com/
+  aip:
+    appId:
+    apiKey:
+    secretKey:
