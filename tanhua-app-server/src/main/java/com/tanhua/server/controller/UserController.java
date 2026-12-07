@@ -82,4 +82,24 @@ public class UserController {
 
         return ResponseEntity.ok(userInfo);
     }
+
+    /**
+     * 更新用户资料
+     */
+    @PutMapping
+    public ResponseEntity updateUserInfo(@RequestBody UserInfo userInfo,@RequestHeader("Authorization") String token) {
+        //1、判断token是否合法
+        boolean verifyToken = JwtUtils.verifyToken(token);
+        if(!verifyToken) {
+            return ResponseEntity.status(401).body(null);
+        }
+        //2、获取id
+        Claims claims = JwtUtils.getClaims(token);
+        Integer id = (Integer) claims.get("id");
+
+        //设置id
+        userInfo.setId(Long.valueOf(id));
+        userInfoService.update(userInfo);
+        return ResponseEntity.ok(null);
+    }
 }

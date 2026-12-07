@@ -4,9 +4,9 @@ import com.tanhua.autoconfig.template.AipFaceTemplate;
 import com.tanhua.autoconfig.template.OssTemplate;
 import com.tanhua.dubbo.api.UserInfoApi;
 import com.tanhua.model.domain.UserInfo;
-import com.tanhua.model.vo.ErrorResult;
+//import com.tanhua.model.vo.ErrorResult;
 import com.tanhua.model.vo.UserInfoVo;
-import com.tanhua.server.exception.BusinessException;
+//import com.tanhua.server.exception.BusinessException;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,5 +63,10 @@ public class UserInfoService {
         }
 
         return vo;
+    }
+
+    //更新
+    public void update(UserInfo userInfo) {
+        userInfoApi.update(userInfo);
     }
 }
