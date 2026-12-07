@@ -1,10 +1,9 @@
 package com.tanhua.server.controller;
 
-import com.tanhua.utils.JwtUtils;
 import com.tanhua.model.domain.UserInfo;
 import com.tanhua.model.vo.UserInfoVo;
+import com.tanhua.server.interceptor.UserHolder;
 import com.tanhua.server.service.UserInfoService;
-import io.jsonwebtoken.Claims;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,15 +26,16 @@ public class UserController {
     @PostMapping("/loginReginfo")
     public ResponseEntity loginReginfo(@RequestBody UserInfo userInfo,
                                        @RequestHeader("Authorization") String token) {
-        //1、判断token是否合法
-        boolean verifyToken = JwtUtils.verifyToken(token);
-        if(!verifyToken) {
-            return ResponseEntity.status(401).body(null);
-        }
+//        //1、判断token是否合法
+//        boolean verifyToken = JwtUtils.verifyToken(token);
+//        if(!verifyToken) {
+//            return ResponseEntity.status(401).body(null);
+//        }
         //2、向userinfo中设置用户id
-        Claims claims = JwtUtils.getClaims(token);
-        Integer id = (Integer) claims.get("id");
-        userInfo.setId(Long.valueOf(id));
+//        Claims claims = JwtUtils.getClaims(token);
+//        Integer id = (Integer) claims.get("id");
+//        userInfo.setId(Long.valueOf(id));
+        userInfo.setId(UserHolder.getUserId()); //通过ThreadLocal获取用户ID
         //3、调用service
         userInfoService.save(userInfo);
         return ResponseEntity.ok(null);
@@ -46,16 +46,16 @@ public class UserController {
      */
     @PostMapping("/loginReginfo/head")
     public ResponseEntity head(MultipartFile headPhoto, @RequestHeader("Authorization") String token) throws IOException {
-        //1、判断token是否合法
-        boolean verifyToken = JwtUtils.verifyToken(token);
-        if(!verifyToken) {
-            return ResponseEntity.status(401).body(null);
-        }
+//        //1、判断token是否合法
+//        boolean verifyToken = JwtUtils.verifyToken(token);
+//        if(!verifyToken) {
+//            return ResponseEntity.status(401).body(null);
+//        }
         //2、向userinfo中设置用户id
-        Claims claims = JwtUtils.getClaims(token);
-        Integer id = (Integer) claims.get("id");
+//        Claims claims = JwtUtils.getClaims(token);
+//        Integer id = (Integer) claims.get("id");
         //3、调用service
-        userInfoService.updateHead(headPhoto,id);
+        userInfoService.updateHead(headPhoto,UserHolder.getUserId()); //通过ThreadLocal获取用户ID
         return ResponseEntity.ok(null);
     }
 
@@ -67,17 +67,18 @@ public class UserController {
      * @return
      */
     public ResponseEntity userInfo(Long userID, @RequestHeader("Authorization") String token) {
-        //1. 校验token
-        boolean verifyToken = JwtUtils.verifyToken(token);
-        if(!verifyToken) {
-            return ResponseEntity.status(401).body(null);
-        }
-        //2. 获取token中的用户信息
-        Claims claims = JwtUtils.getClaims(token);
-        String id = claims.get("id").toString();
+//        //1. 校验token
+//        boolean verifyToken = JwtUtils.verifyToken(token);
+//        if(!verifyToken) {
+//            return ResponseEntity.status(401).body(null);
+//        }
+//        //2. 获取token中的用户信息
+//        Claims claims = JwtUtils.getClaims(token);
+//        String id = claims.get("id").toString();
 
         if (userID == null) {
-            userID = Long.valueOf(id);
+//            userID = Long.valueOf(id);
+            userID = UserHolder.getUserId(); //通过ThreadLocal获取用户ID
         }
 
         UserInfoVo userInfo = userInfoService.findById(userID);
@@ -90,17 +91,18 @@ public class UserController {
      */
     @PutMapping
     public ResponseEntity updateUserInfo(@RequestBody UserInfo userInfo,@RequestHeader("Authorization") String token) {
-        //1、判断token是否合法
-        boolean verifyToken = JwtUtils.verifyToken(token);
-        if(!verifyToken) {
-            return ResponseEntity.status(401).body(null);
-        }
-        //2、获取id
-        Claims claims = JwtUtils.getClaims(token);
-        Integer id = (Integer) claims.get("id");
+//        //1、判断token是否合法
+//        boolean verifyToken = JwtUtils.verifyToken(token);
+//        if(!verifyToken) {
+//            return ResponseEntity.status(401).body(null);
+//        }
+//        //2、获取id
+////        Claims claims = JwtUtils.getClaims(token);
+////        Integer id = (Integer) claims.get("id");
 
         //设置id
-        userInfo.setId(Long.valueOf(id));
+//        userInfo.setId(Long.valueOf(id));
+        userInfo.setId(UserHolder.getUserId()); //通过ThreadLocal获取用户ID
         userInfoService.update(userInfo);
         return ResponseEntity.ok(null);
     }
