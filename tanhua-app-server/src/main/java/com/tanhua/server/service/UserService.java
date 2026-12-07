@@ -1,7 +1,7 @@
 package com.tanhua.server.service;
 
 import com.tanhua.autoconfig.template.SmsTemplate;
-import com.tanhua.commons.utils.JwtUtils;
+import com.tanhua.utils.JwtUtils;
 import com.tanhua.dubbo.api.UserApi;
 import com.tanhua.model.domain.User;
 import org.apache.commons.codec.digest.DigestUtils;

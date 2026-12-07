@@ -1,6 +1,6 @@
 package com.tanhua.server.controller;
 
-import com.tanhua.commons.utils.JwtUtils;
+import com.tanhua.utils.JwtUtils;
 import com.tanhua.model.domain.UserInfo;
 import com.tanhua.model.vo.UserInfoVo;
 import com.tanhua.server.service.UserInfoService;
