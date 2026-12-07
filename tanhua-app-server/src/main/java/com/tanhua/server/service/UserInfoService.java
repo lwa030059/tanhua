@@ -49,4 +49,19 @@ public class UserInfoService {
             userInfoApi.update(userInfo);
         }
     }
+
+    //根据id查寻
+    public UserInfoVo findById(Long id) {
+        UserInfo userInfo = userInfoApi.findById(id);
+
+        UserInfoVo vo = new UserInfoVo();
+
+        BeanUtils.copyProperties(userInfo,vo); //copy同名同类型的属性
+
+        if(userInfo.getAge() != null) {
+            vo.setAge(userInfo.getAge().toString());
+        }
+
+        return vo;
+    }
 }
