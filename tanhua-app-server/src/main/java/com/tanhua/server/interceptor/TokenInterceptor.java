@@ -3,9 +3,6 @@ package com.tanhua.server.interceptor;
 import com.tanhua.model.domain.User;
 import com.tanhua.utils.JwtUtils;
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwt;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
 import javax.servlet.http.HttpServletRequest;
@@ -45,7 +42,7 @@ public class TokenInterceptor extends HandlerInterceptorAdapter {
         return true;
     }
 
-    //清空
+    //清空 - 防止 ThreadLocal 存了大量对象导致内存溢出OOM
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
         UserHolder.remove();

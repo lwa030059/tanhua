@@ -44,7 +44,7 @@ public class UserInfoService {
         }else{
             //2.2 包含人脸，调用API更新
             UserInfo userInfo = new UserInfo();
-            userInfo.setId(id);
+            userInfo.setId(Long.valueOf(id));
             userInfo.setAvatar(imageUrl);
             userInfoApi.update(userInfo);
         }
