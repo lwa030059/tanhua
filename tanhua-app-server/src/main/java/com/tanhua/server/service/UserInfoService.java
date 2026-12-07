@@ -33,7 +33,7 @@ public class UserInfoService {
     }
 
     //更新用户头像
-    public void updateHead(MultipartFile headPhoto, Long id) throws IOException {
+    public void updateHead(MultipartFile headPhoto, Integer id) throws IOException {
         //1、将图片上传到阿里云oss
         String imageUrl = ossTemplate.upload(headPhoto.getOriginalFilename(), headPhoto.getInputStream());
         //2、调用百度云判断是否包含人脸
@@ -44,7 +44,7 @@ public class UserInfoService {
         }else{
             //2.2 包含人脸，调用API更新
             UserInfo userInfo = new UserInfo();
-            userInfo.setId(id);
+            userInfo.setId(Long.valueOf(id));
             userInfo.setAvatar(imageUrl);
             userInfoApi.update(userInfo);
         }

@@ -10,6 +10,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+
 @RestController
 @RequestMapping("/user")
 public class UserController {
@@ -43,7 +45,7 @@ public class UserController {
      *上传用户头像
      */
     @PostMapping("/loginReginfo/head")
-    public ResponseEntity head(MultipartFile headPhoto, @RequestHeader("Authorization") String token) {
+    public ResponseEntity head(MultipartFile headPhoto, @RequestHeader("Authorization") String token) throws IOException {
         //1、判断token是否合法
         boolean verifyToken = JwtUtils.verifyToken(token);
         if(!verifyToken) {
@@ -53,8 +55,8 @@ public class UserController {
         Claims claims = JwtUtils.getClaims(token);
         Integer id = (Integer) claims.get("id");
         //3、调用service
-//        userInfoService.updateHead(headPhoto,id); todo 报类型错误，暂时返回null
-        return null;
+        userInfoService.updateHead(headPhoto,id);
+        return ResponseEntity.ok(null);
     }
 
     /**
