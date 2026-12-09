@@ -19,13 +19,13 @@ public class SettingsApiImpl  implements SettingsApi{
         return settingsMapper.selectOne(qw);
     }
 
-//    @Override
-//    public void save(Settings settings) {
-//        settingsMapper.insert(settings);
-//    }
-//
-//    @Override
-//    public void update(Settings settings) {
-//        settingsMapper.updateById(settings);
-//    }
+    @Override
+    public void save(Settings settings) {
+        settingsMapper.insert(settings);
+    }
+
+    @Override
+    public void update(Settings settings) {
+        settingsMapper.updateById(settings);
+    }
 }

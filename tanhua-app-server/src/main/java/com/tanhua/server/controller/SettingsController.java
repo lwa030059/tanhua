@@ -36,16 +36,16 @@ public class SettingsController {
         return ResponseEntity.ok(null);
     }
 
-//    /**
-//     * 通知设置
-//     */
-//    @PostMapping("/notifications/setting")
-//    public ResponseEntity notifications(@RequestBody Map map) {
-//        //获取参数
-//        settingsService.saveSettings(map);
-//        return ResponseEntity.ok(null);
-//    }
-//
+    /**
+     * 通知设置
+     */
+    @PostMapping("/notifications/setting")
+    public ResponseEntity notifications(@RequestBody Map map) {
+        //获取参数
+        settingsService.saveSettings(map);
+        return ResponseEntity.ok(null);
+    }
+
 //    /**
 //     * 分页查询黑名单列表
 //     */

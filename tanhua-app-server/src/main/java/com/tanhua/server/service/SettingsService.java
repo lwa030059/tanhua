@@ -64,4 +64,30 @@ public class SettingsService {
             questionApi.update(question);
         }
     }
+
+    //通知设置
+    public void saveSettings(Map map) {
+        boolean likeNotification = (Boolean) map.get("likeNotification");
+        boolean pinglunNotification = (Boolean) map.get("pinglunNotification");
+        boolean gonggaoNotification = (Boolean)  map.get("gonggaoNotification");
+        //1、获取当前用户id
+        Long userId = UserHolder.getUserId();
+        //2、根据用户id，查询用户的通知设置
+        Settings settings = settingsApi.findByUserId(userId);
+        //3、判断
+        if(settings == null) {
+            //保存
+            settings = new Settings();
+            settings.setUserId(userId);
+            settings.setPinglunNotification(pinglunNotification);
+            settings.setLikeNotification(likeNotification);
+            settings.setGonggaoNotification(gonggaoNotification);
+            settingsApi.save(settings);
+        }else {
+            settings.setPinglunNotification(pinglunNotification);
+            settings.setLikeNotification(likeNotification);
+            settings.setGonggaoNotification(gonggaoNotification);
+            settingsApi.update(settings);
+        }
+    }
 }
