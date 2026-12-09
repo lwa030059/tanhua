@@ -19,13 +19,13 @@ public class QuestionApiImpl  implements QuestionApi{
         return questionMapper.selectOne(qw);
     }
 
-//    @Override
-//    public void save(Question question) {
-//        questionMapper.insert(question);
-//    }
-//
-//    @Override
-//    public void update(Question question) {
-//        questionMapper.updateById(question);
-//    }
+    @Override
+    public void save(Question question) {
+        questionMapper.insert(question);
+    }
+
+    @Override
+    public void update(Question question) {
+        questionMapper.updateById(question);
+    }
 }

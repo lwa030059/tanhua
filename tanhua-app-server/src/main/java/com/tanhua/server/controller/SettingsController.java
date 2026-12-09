@@ -25,16 +25,16 @@ public class SettingsController {
         return ResponseEntity.ok(vo);
     }
 
-//    /**
-//     * 设置陌生人问题
-//     */
-//    @PostMapping("/questions")
-//    public ResponseEntity questions(@RequestBody Map map) {
-//        //获取参数
-//        String content = (String) map.get("content");
-//        settingsService.saveQuestion(content);
-//        return ResponseEntity.ok(null);
-//    }
+    /**
+     * 设置陌生人问题
+     */
+    @PostMapping("/questions")
+    public ResponseEntity questions(@RequestBody Map map) {
+        //获取参数
+        String content = (String) map.get("content");
+        settingsService.saveQuestion(content);
+        return ResponseEntity.ok(null);
+    }
 
 //    /**
 //     * 通知设置
