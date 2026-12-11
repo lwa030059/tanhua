@@ -8,4 +8,7 @@ import java.util.List;
 public interface RecommendUserApi {
     //查询今日佳人数据
     RecommendUser queryWithMaxScore(Long toUserId);
+
+    //分页查询 - 查询推荐用户列表
+    PageResult queryRecommendUserList(Integer page, Integer pagesize, Long toUserId);
 }
