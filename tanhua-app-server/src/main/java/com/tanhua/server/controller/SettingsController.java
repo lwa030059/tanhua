@@ -46,25 +46,25 @@ public class SettingsController {
         return ResponseEntity.ok(null);
     }
 
-//    /**
-//     * 分页查询黑名单列表
-//     */
-//    @GetMapping("/blacklist")
-//    public ResponseEntity blacklist(
-//            @RequestParam(defaultValue = "1") int page,
-//            @RequestParam(defaultValue = "10") int size) {
-//        //1、调用service查询
-//        PageResult pr = settingsService.blacklist(page,size);
-//        //2、构造返回
-//        return ResponseEntity.ok(pr);
-//    }
-//
-//    /**
-//     * 取消黑名单
-//     */
-//    @DeleteMapping("/blacklist/{uid}")
-//    public ResponseEntity deleteBlackList(@PathVariable("uid") Long blackUserId) {
-//        settingsService.deleteBlackList(blackUserId);
-//        return ResponseEntity.ok(null);
-//    }
+    /**
+     * 分页查询黑名单列表
+     */
+    @GetMapping("/blacklist")
+    public ResponseEntity blacklist(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        //1、调用service查询
+        PageResult pr = settingsService.blacklist(page,size);
+        //2、构造返回
+        return ResponseEntity.ok(pr);
+    }
+
+    /**
+     * 取消黑名单
+     */
+    @DeleteMapping("/blacklist/{uid}")
+    public ResponseEntity deleteBlackList(@PathVariable("uid") Long blackUserId) {
+        settingsService.deleteBlackList(blackUserId);
+        return ResponseEntity.ok(null);
+    }
 }

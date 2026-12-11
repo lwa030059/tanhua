@@ -23,6 +23,9 @@ public class SettingsService {
     @DubboReference
     private SettingsApi settingsApi;
 
+    @DubboReference
+    private  BlackListApi blackListApi;
+
     //查询通用设置
     public SettingsVo settings() {
         SettingsVo vo = new SettingsVo();
@@ -89,5 +92,25 @@ public class SettingsService {
             settings.setGonggaoNotification(gonggaoNotification);
             settingsApi.update(settings);
         }
+    }
+
+    //分页查询黑名单列表
+    public PageResult blacklist(int page, int size) {
+        //1、获取当前用户的id
+        Long userId = UserHolder.getUserId();
+        //2、调用API查询用户的黑名单分页列表  Ipage对象
+        IPage<UserInfo> iPage = blackListApi.findByUserId(userId,page,size);
+        //3、对象转化，将查询的Ipage对象的内容封装到PageResult中
+        PageResult pr = new PageResult(page,size, (int) iPage.getTotal(),iPage.getRecords());
+        //4、返回
+        return pr;
+    }
+
+    //取消黑名单
+    public void deleteBlackList(Long blackUserId) {
+        //1、获取当前用户id
+        Long userId = UserHolder.getUserId();
+        //2、调用api删除
+        blackListApi.delete(userId,blackUserId);
     }
 }
