@@ -47,4 +47,14 @@ public class MovementController {
         PageResult pr = movementService.findFriendMovements(page,pagesize);
         return ResponseEntity.ok(pr);
     }
+
+    /**
+     * 查询推荐动态列表
+     */
+    @GetMapping("/recommend")
+    public ResponseEntity recommend(@RequestParam(defaultValue = "1") Integer page,
+                                    @RequestParam(defaultValue = "10") Integer pagesize) {
+        PageResult pr = movementService.findRecommendMovements(page,pagesize);
+        return ResponseEntity.ok(pr);
+    }
 }

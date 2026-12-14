@@ -17,4 +17,10 @@ public interface MovementApi {
      * 查询好友动态
      */
     List<Movement> findFriendMovements(Integer page, Integer pagesize, Long userId);
+
+    //根据pid数组查询动态
+    List<Movement> findMovementsByPids(List<Long> pids);
+
+    //随机获取多条动态数据
+    List<Movement> randomMovements(Integer counts);
 }

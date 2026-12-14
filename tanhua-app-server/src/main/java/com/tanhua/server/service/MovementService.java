@@ -2,6 +2,7 @@ package com.tanhua.server.service;
 
 import cn.hutool.core.collection.CollUtil;
 import com.tanhua.autoconfig.template.OssTemplate;
+import com.tanhua.commons.utils.Constants;
 import com.tanhua.dubbo.api.MovementApi;
 import com.tanhua.dubbo.api.UserInfoApi;
 import com.tanhua.model.domain.UserInfo;
@@ -13,20 +14,23 @@ import com.tanhua.server.exception.BusinessException;
 import com.tanhua.server.interceptor.UserHolder;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class MovementService {
 
     @Autowired
     private OssTemplate ossTemplate;
+
+    @Autowired
+    private RedisTemplate redisTemplate;
 
     @DubboReference
     private MovementApi movementApi;
@@ -110,5 +114,33 @@ public class MovementService {
         }
         //7、构造PageResult并返回
         return new PageResult(page, pagesize, 0,vos);
+    }
+
+    /**
+     * 查询推荐动态
+     */
+    public PageResult findRecommendMovements(Integer page, Integer pagesize) {
+        //1、从redis中获取推荐数据
+        String redisKey = Constants.MOVEMENTS_RECOMMEND +UserHolder.getUserId();
+        String redisValue = redisTemplate.opsForValue().get(redisKey).toString();
+        //2、判断推荐数据是否存在
+        List<Movement> list = Collections.EMPTY_LIST;
+        if(StringUtils.isEmpty(redisValue)) {
+            //3、如果不存在，调用API随机构造10条动态数据
+            list = movementApi.randomMovements(pagesize);
+        }else {
+            //4、如果存在，处理pid数据   "16,17,18,19,20,21,10015,10020,10040,10064,10092,10093,10099,10067" 15
+            String[] values = redisValue.split(",");
+            //判断当前页的起始条数是否小于数组总数
+            if( (page -1) * pagesize < values.length) {
+                List<Long> pids = Arrays.stream(values).skip((page - 1) * pagesize).limit(pagesize)
+                        .map(e->Long.valueOf(e))
+                        .collect(Collectors.toList());
+                //5、调用API根据PID数组查询动态数据
+                list = movementApi.findMovementsByPids(pids);
+            }
+        }
+        //6、调用公共方法构造返回值
+        return getPageResult(page,pagesize,list);
     }
 }
