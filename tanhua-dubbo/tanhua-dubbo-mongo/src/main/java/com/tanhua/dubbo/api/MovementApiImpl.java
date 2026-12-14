@@ -56,4 +56,20 @@ public class MovementApiImpl implements MovementApi{
         }
     }
 
+    @Override
+    public PageResult findByUserId(Long userId, Integer page, Integer pagesize) {
+        //创建Criteria
+        Criteria criteria = Criteria.where("userId").is(userId);
+        //创建Query对象
+        Query query = Query.query(criteria);
+        //查询总记录数
+        long count = mongoTemplate.count(query, Movement.class);
+        //设置分页查询参数
+        query.skip((page -1 ) * pagesize).limit(pagesize)
+                .with(Sort.by(Sort.Order.desc("created")));
+        //查询分页数据列表
+        List<Movement> movements = mongoTemplate.find(query, Movement.class);
+        //构造返回值
+        return new PageResult(page,pagesize, (int) count,movements);
+    }
 }
