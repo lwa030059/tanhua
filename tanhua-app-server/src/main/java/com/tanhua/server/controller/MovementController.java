@@ -26,4 +26,16 @@ public class MovementController {
         movementService.publishMovement(movement,imageContent);
         return ResponseEntity.ok(null);
     }
+
+    /**
+     * 查询我的动态
+     */
+    @GetMapping("/all")
+    public ResponseEntity findByUserId(Long userId,
+                                       @RequestParam(defaultValue = "1") Integer page,
+                                       @RequestParam(defaultValue = "10") Integer pagesize) {
+        PageResult pr = movementService.findByUserId(userId,page,pagesize);
+        return ResponseEntity.ok(pr);
+    }
+
 }
