@@ -23,4 +23,7 @@ public interface MovementApi {
 
     //随机获取多条动态数据
     List<Movement> randomMovements(Integer counts);
+
+    //根据id查询
+    Movement findById(String movementId);
 }

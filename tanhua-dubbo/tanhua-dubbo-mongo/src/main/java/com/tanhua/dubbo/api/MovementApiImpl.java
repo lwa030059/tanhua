@@ -110,4 +110,10 @@ public class MovementApiImpl implements MovementApi{
         //3、获取统计结果
         return results.getMappedResults();
     }
+
+    //根据ID查询
+    @Override
+    public Movement findById(String movementId) {
+        return mongoTemplate.findById(movementId,Movement.class);
+    }
 }
