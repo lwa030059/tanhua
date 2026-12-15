@@ -32,3 +32,7 @@ tanhua:
     appId:
     apiKey:
     secretKey:
+  huanxin:
+    appkey:
+    clientId:
+    clientSecret:
