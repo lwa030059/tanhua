@@ -29,8 +29,9 @@ public class MovementService {
     @Autowired
     private OssTemplate ossTemplate;
 
+//逻辑中规定了这个redis客户端需要操作string类，但是我Autowire少了泛型限定导致系统提示我手动toString转泛型
     @Autowired
-    private RedisTemplate redisTemplate;
+    private RedisTemplate<String,String> redisTemplate;
 
     @DubboReference
     private MovementApi movementApi;
@@ -122,7 +123,7 @@ public class MovementService {
     public PageResult findRecommendMovements(Integer page, Integer pagesize) {
         //1、从redis中获取推荐数据
         String redisKey = Constants.MOVEMENTS_RECOMMEND +UserHolder.getUserId();
-        String redisValue = redisTemplate.opsForValue().get(redisKey).toString();
+        String redisValue = redisTemplate.opsForValue().get(redisKey);
         //2、判断推荐数据是否存在
         List<Movement> list = Collections.EMPTY_LIST;
         if(StringUtils.isEmpty(redisValue)) {
