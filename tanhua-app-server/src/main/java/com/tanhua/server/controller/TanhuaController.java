@@ -39,4 +39,13 @@ public class TanhuaController {
         TodayBest best = tanhuaService.personalInfo(userId);
         return ResponseEntity.ok(best);
     }
+
+    /**
+     * 查看陌生人问题
+     */
+    @GetMapping("/strangerQuestions")
+    public ResponseEntity strangerQuestions(Long userId) {
+        String questions = tanhuaService.strangerQuestions(userId);
+        return ResponseEntity.ok(questions);
+    }
 }

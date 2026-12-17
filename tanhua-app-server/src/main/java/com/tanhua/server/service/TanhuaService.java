@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import com.tanhua.dubbo.api.QuestionApi;
 import com.tanhua.dubbo.api.RecommendUserApi;
 import com.tanhua.dubbo.api.UserInfoApi;
+import com.tanhua.model.domain.Question;
 import com.tanhua.model.domain.UserInfo;
 import com.tanhua.model.dto.RecommendUserDto;
 import com.tanhua.model.mongo.RecommendUser;
@@ -92,5 +93,13 @@ public class TanhuaService {
         RecommendUser user = recommendUserApi.queryByUserId(userId,UserHolder.getUserId());
         //3、构造返回值
         return TodayBest.init(userInfo,user);
+    }
+
+    /**
+     * 查询用户陌生人问题
+     */
+    public String strangerQuestions(Long userId) {
+        Question question = questionApi.findByUserId(userId);
+        return question == null ? "你喜欢java编程吗？" : question.getTxt();
     }
 }
