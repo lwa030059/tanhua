@@ -21,7 +21,7 @@ public interface UserApi {
     //根据id查询
     User findById(Long userId);
 
-    //根据环信id查询用户
+    //根据环信id查询用户信息
     User findByHuanxin(String huanxinId);
 
 }

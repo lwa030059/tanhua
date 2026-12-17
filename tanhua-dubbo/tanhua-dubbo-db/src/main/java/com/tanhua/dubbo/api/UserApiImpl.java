@@ -43,6 +43,7 @@ public class UserApiImpl  implements UserApi{
         return userMapper.selectById(userId);
     }
 
+    //根据环信id查询用户
     @Override
     public User findByHuanxin(String huanxinId) {
         QueryWrapper<User> qw = new QueryWrapper<>();
