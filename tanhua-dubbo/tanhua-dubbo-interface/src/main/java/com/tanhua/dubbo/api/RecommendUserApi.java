@@ -16,4 +16,9 @@ public interface RecommendUserApi {
      * 查询用户之间的推荐信息
      */
     RecommendUser queryByUserId(Long userId, Long toUserId);
+
+    /**
+     * 查询探花列表，查询时需要排除喜欢和不喜欢的用户
+     */
+    List<RecommendUser> queryCardsList(Long userId, int count);
 }

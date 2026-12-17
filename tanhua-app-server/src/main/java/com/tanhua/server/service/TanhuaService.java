@@ -1,6 +1,8 @@
 package com.tanhua.server.service;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.RandomUtil;
 import com.alibaba.fastjson.JSON;
 import com.tanhua.autoconfig.template.HuanXinTemplate;
 import com.tanhua.commons.utils.Constants;
@@ -18,6 +20,7 @@ import com.tanhua.server.exception.BusinessException;
 import com.tanhua.server.interceptor.UserHolder;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -126,5 +129,40 @@ public class TanhuaService {
         if(!aBoolean) {
             throw  new BusinessException(ErrorResult.error());
         }
+    }
+
+    //指定默认数据
+    @Value("${tanhua.default.recommend.users}")
+    private String recommendUser;
+
+    //探花-推荐用户列表
+    public List<TodayBest> queryCardsList() {
+        //1、调用推荐API查询数据列表（排除喜欢/不喜欢的用户，数量限制）
+        List<RecommendUser> users = recommendUserApi.queryCardsList(UserHolder.getUserId(),10);
+        //2、判断数据是否存在，如果不存在，构造默认数据 1,2,3
+        if(CollUtil.isEmpty(users)) {
+            users = new ArrayList<>();
+            String[] userIdS = recommendUser.split(",");
+            for (String userId : userIdS) {
+                RecommendUser recommendUser = new RecommendUser();
+                recommendUser.setUserId(Convert.toLong(userId));
+                recommendUser.setToUserId(UserHolder.getUserId());
+                recommendUser.setScore(RandomUtil.randomDouble(60, 90));
+                users.add(recommendUser);
+            }
+        }
+        //3、构造VO
+        List<Long> ids = CollUtil.getFieldValues(users, "userId", Long.class);
+        Map<Long, UserInfo> infoMap = userInfoApi.findByIds(ids, null);
+
+        List<TodayBest> vos = new ArrayList<>();
+        for (RecommendUser user : users) {
+            UserInfo userInfo = infoMap.get(user.getUserId());
+            if(userInfo != null) {
+                TodayBest vo = TodayBest.init(userInfo, user);
+                vos.add(vo);
+            }
+        }
+        return vos;
     }
 }
