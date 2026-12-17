@@ -18,4 +18,10 @@ public interface UserApi {
     //通过用户ID更新
     void update(User user);
 
+    //根据id查询
+    User findById(Long userId);
+
+    //根据环信id查询用户
+    User findByHuanxin(String huanxinId);
+
 }
