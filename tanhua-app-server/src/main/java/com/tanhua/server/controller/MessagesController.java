@@ -1,5 +1,6 @@
 package com.tanhua.server.controller;
 
+import com.tanhua.model.vo.PageResult;
 import com.tanhua.model.vo.UserInfoVo;
 import com.tanhua.server.service.MessagesService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +33,17 @@ public class MessagesController {
         Long friendId = Long.valueOf(map.get("userId").toString());
         messagesService.contacts(friendId);
         return ResponseEntity.ok(null);
+    }
+
+    /**
+     * 分页查询联系人列表
+     */
+    @GetMapping("/contacts")
+    public ResponseEntity contacts(@RequestParam(defaultValue = "1") Integer page,
+                                   @RequestParam(defaultValue = "10") Integer pagesize,
+                                   String keyword) {
+        PageResult pr = messagesService.findFriends(page,pagesize,keyword);
+        return ResponseEntity.ok(pr);
     }
 
 }

@@ -1,5 +1,6 @@
 package com.tanhua.server.service;
 
+import cn.hutool.core.collection.CollUtil;
 import com.tanhua.autoconfig.template.HuanXinTemplate;
 import com.tanhua.commons.utils.Constants;
 import com.tanhua.dubbo.api.FriendApi;
@@ -7,7 +8,10 @@ import com.tanhua.dubbo.api.UserApi;
 import com.tanhua.dubbo.api.UserInfoApi;
 import com.tanhua.model.domain.User;
 import com.tanhua.model.domain.UserInfo;
+import com.tanhua.model.mongo.Friend;
+import com.tanhua.model.vo.ContactVo;
 import com.tanhua.model.vo.ErrorResult;
+import com.tanhua.model.vo.PageResult;
 import com.tanhua.model.vo.UserInfoVo;
 import com.tanhua.server.exception.BusinessException;
 import com.tanhua.server.interceptor.UserHolder;
@@ -15,6 +19,10 @@ import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class MessagesService {
@@ -60,5 +68,30 @@ public class MessagesService {
         }
         //2、如果注册成功，记录好友关系到mongodb
         friendApi.save(UserHolder.getUserId(),friendId);
+    }
+
+    //分页查询联系人列表
+    public PageResult findFriends(Integer page, Integer pagesize, String keyword) {
+        //1、调用API查询当前用户的好友数据 -- List<Friend>
+        List<Friend> list = friendApi.findByUserId(UserHolder.getUserId(),page,pagesize);
+        if(CollUtil.isEmpty(list)) {
+            return new PageResult();
+        }
+        //2、提取数据列表中的好友id
+        List<Long> userIds = CollUtil.getFieldValues(list, "friendId", Long.class);
+        //3、调用UserInfoAPI查询好友的用户详情
+        UserInfo info = new UserInfo();
+        info.setNickname(keyword);
+        Map<Long, UserInfo> map = userInfoApi.findByIds(userIds, info);
+        //4、构造VO对象
+        List<ContactVo> vos = new ArrayList<>();
+        for (Friend friend : list) {
+            UserInfo userInfo = map.get(friend.getFriendId());
+            if(userInfo != null) {
+                ContactVo vo = ContactVo.init(userInfo);
+                vos.add(vo);
+            }
+        }
+        return new PageResult(page,pagesize,0,vos);
     }
 }
