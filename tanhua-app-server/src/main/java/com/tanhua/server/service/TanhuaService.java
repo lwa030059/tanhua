@@ -83,4 +83,14 @@ public class TanhuaService {
         pr.setItems(list);
         return pr;
     }
+
+    //查看佳人详情
+    public TodayBest personalInfo(Long userId) {
+        //1、根据用户id查询，用户详情
+        UserInfo userInfo = userInfoApi.findById(userId);
+        //2、根据操作人id和查看的用户id，查询两者的推荐数据
+        RecommendUser user = recommendUserApi.queryByUserId(userId,UserHolder.getUserId());
+        //3、构造返回值
+        return TodayBest.init(userInfo,user);
+    }
 }

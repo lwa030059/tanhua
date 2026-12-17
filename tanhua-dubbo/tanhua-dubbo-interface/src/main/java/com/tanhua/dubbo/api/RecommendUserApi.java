@@ -11,4 +11,9 @@ public interface RecommendUserApi {
 
     //分页查询 - 查询推荐用户列表
     PageResult queryRecommendUserList(Integer page, Integer pagesize, Long toUserId);
+
+    /**
+     * 查询用户之间的推荐信息
+     */
+    RecommendUser queryByUserId(Long userId, Long toUserId);
 }

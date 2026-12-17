@@ -46,4 +46,20 @@ public class RecommendUserApiImpl  implements RecommendUserApi {
         List<RecommendUser> recommendUsers = mongoTemplate.find(query, RecommendUser.class);
         return new PageResult(page, pagesize, Math.toIntExact(count), recommendUsers);
     }
+
+    //查询登录用户与点击用户的推荐信息
+    @Override
+    public RecommendUser queryByUserId(Long userId, Long toUserId) {
+        Criteria criteria = Criteria.where("toUserId").is(toUserId).and("userId").is(userId);
+        Query query = Query.query(criteria);
+        RecommendUser user = mongoTemplate.findOne(query, RecommendUser.class);
+        if(user == null) {
+            user = new RecommendUser();
+            user.setUserId(userId);
+            user.setToUserId(toUserId);
+            //构建缘分值
+            user.setScore(95d);
+        }
+        return user;
+    }
 }

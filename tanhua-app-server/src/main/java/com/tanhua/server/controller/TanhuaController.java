@@ -30,4 +30,13 @@ public class TanhuaController {
         PageResult pr = tanhuaService.recommendation(dto);
         return ResponseEntity.ok(pr);
     }
+
+    /**
+     * 查询佳人信息
+     */
+    @GetMapping("/{id}/personalInfo")
+    public ResponseEntity personalInfo(@PathVariable("id") Long userId) {
+        TodayBest best = tanhuaService.personalInfo(userId);
+        return ResponseEntity.ok(best);
+    }
 }
