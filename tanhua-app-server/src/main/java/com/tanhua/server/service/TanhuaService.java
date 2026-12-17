@@ -9,6 +9,7 @@ import com.tanhua.commons.utils.Constants;
 import com.tanhua.dubbo.api.QuestionApi;
 import com.tanhua.dubbo.api.RecommendUserApi;
 import com.tanhua.dubbo.api.UserInfoApi;
+import com.tanhua.dubbo.api.UserLikeApi;
 import com.tanhua.model.domain.Question;
 import com.tanhua.model.domain.UserInfo;
 import com.tanhua.model.dto.RecommendUserDto;
@@ -21,6 +22,7 @@ import com.tanhua.server.interceptor.UserHolder;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -40,8 +42,17 @@ public class TanhuaService {
     @DubboReference
     private QuestionApi questionApi;
 
+    @DubboReference
+    private UserLikeApi userLikeApi;
+
     @Autowired
     private HuanXinTemplate template;
+
+    @Autowired
+    private RedisTemplate<String,String> redisTemplate;
+
+    @Autowired
+    private MessagesService messagesService;
 
     //查询今日佳人数据
     public TodayBest todayBest() {
@@ -164,5 +175,47 @@ public class TanhuaService {
             }
         }
         return vos;
+    }
+
+    /**
+     * 喜欢
+     */
+    public void likeUser(Long likeUserId) {
+        //1、调用API，保存喜欢数据(保存到MongoDB中)
+        Boolean save = userLikeApi.saveOrUpdate(UserHolder.getUserId(),likeUserId,true);
+        if(!save) {
+            //失败
+            throw new BusinessException(ErrorResult.error());
+        }
+        //2、操作redis，写入喜欢的数据，删除不喜欢的数据 (喜欢的集合，不喜欢的集合)
+        redisTemplate.opsForSet().remove(Constants.USER_NOT_LIKE_KEY+UserHolder.getUserId(),likeUserId.toString());
+        redisTemplate.opsForSet().add(Constants.USER_LIKE_KEY+UserHolder.getUserId(),likeUserId.toString());
+        //3、判断是否双向喜欢
+        if(isLike(likeUserId,UserHolder.getUserId())) {
+            //4、添加好友
+            messagesService.contacts(likeUserId);
+        }
+    }
+
+    /**
+     * 不喜欢
+     */
+    public void notLikeUser(Long likeUserId) {
+        //1、调用API，保存喜欢数据(保存到MongoDB中)
+        Boolean save = userLikeApi.saveOrUpdate(UserHolder.getUserId(),likeUserId,false);
+        if(!save) {
+            //失败
+            throw new BusinessException(ErrorResult.error());
+        }
+        //2、操作redis，写入喜欢的数据，删除不喜欢的数据 (喜欢的集合，不喜欢的集合)
+        redisTemplate.opsForSet().add(Constants.USER_NOT_LIKE_KEY+UserHolder.getUserId(),likeUserId.toString());
+        redisTemplate.opsForSet().remove(Constants.USER_LIKE_KEY+UserHolder.getUserId(),likeUserId.toString());
+        //3. 判断是否双向喜欢，删除好友(各位自行实现)
+    }
+
+    //判断是否双向喜欢
+    public Boolean isLike(Long userId, Long likeUserId) {
+        String key = Constants.USER_LIKE_KEY + userId;
+        return redisTemplate.opsForSet().isMember(key, likeUserId.toString());
     }
 }

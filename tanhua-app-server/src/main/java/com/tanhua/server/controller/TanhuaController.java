@@ -73,4 +73,23 @@ public class TanhuaController {
         List<TodayBest> list = this.tanhuaService.queryCardsList();
         return ResponseEntity.ok(list);
     }
+
+    /**
+     * 喜欢
+     */
+    @GetMapping("{id}/love")
+    public ResponseEntity<Void> likeUser(@PathVariable("id") Long likeUserId) {
+        this.tanhuaService.likeUser(likeUserId);
+        return ResponseEntity.ok(null);
+    }
+
+    /**
+     * 不喜欢
+     */
+    @GetMapping("{id}/unlove")
+    public ResponseEntity<Void> notLikeUser(@PathVariable("id") Long likeUserId) {
+        this.tanhuaService.notLikeUser(likeUserId);
+        return ResponseEntity.ok(null);
+    }
+
 }
