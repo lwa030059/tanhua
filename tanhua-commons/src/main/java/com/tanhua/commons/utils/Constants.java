@@ -33,6 +33,9 @@ public class Constants {
 	//初始化密码
     public static final String INIT_PASSWORD = "123456";
 
+    //环信用户前缀
+    public static final String HX_USER_PREFIX = "hx";
+
     //jwt加密盐
     public static final String JWT_SECRET = "itcast";
 
