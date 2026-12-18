@@ -6,15 +6,13 @@ import cn.hutool.core.util.RandomUtil;
 import com.alibaba.fastjson.JSON;
 import com.tanhua.autoconfig.template.HuanXinTemplate;
 import com.tanhua.commons.utils.Constants;
-import com.tanhua.dubbo.api.QuestionApi;
-import com.tanhua.dubbo.api.RecommendUserApi;
-import com.tanhua.dubbo.api.UserInfoApi;
-import com.tanhua.dubbo.api.UserLikeApi;
+import com.tanhua.dubbo.api.*;
 import com.tanhua.model.domain.Question;
 import com.tanhua.model.domain.UserInfo;
 import com.tanhua.model.dto.RecommendUserDto;
 import com.tanhua.model.mongo.RecommendUser;
 import com.tanhua.model.vo.ErrorResult;
+import com.tanhua.model.vo.NearUserVo;
 import com.tanhua.model.vo.PageResult;
 import com.tanhua.model.vo.TodayBest;
 import com.tanhua.server.exception.BusinessException;
@@ -44,6 +42,9 @@ public class TanhuaService {
 
     @DubboReference
     private UserLikeApi userLikeApi;
+
+    @DubboReference
+    private UserLocationApi userLocationApi;
 
     @Autowired
     private HuanXinTemplate template;
@@ -217,5 +218,33 @@ public class TanhuaService {
     public Boolean isLike(Long userId, Long likeUserId) {
         String key = Constants.USER_LIKE_KEY + userId;
         return redisTemplate.opsForSet().isMember(key, likeUserId.toString());
+    }
+
+    //搜附近
+    public List<NearUserVo> queryNearUser(String gender, String distance) {
+        //1、调用API查询附近的用户（返回的是附近的人的所有用户id，包含当前用户的id）
+        List<Long> userIds = userLocationApi.queryNearUser(UserHolder.getUserId(),Double.valueOf(distance));
+        //2、判断集合是否为空
+        if(CollUtil.isEmpty(userIds)) {
+            return new ArrayList<>();
+        }
+        //3、调用UserInfoApi根据用户id查询用户详情
+        UserInfo userInfo = new UserInfo();
+        userInfo.setGender(gender);
+        Map<Long, UserInfo> map = userInfoApi.findByIds(userIds, userInfo);
+        //4、构造返回值。
+        List<NearUserVo> vos = new ArrayList<>();
+        for (Long userId : userIds) {
+            //排除当前用户
+            if(userId == UserHolder.getUserId()) {
+                continue;
+            }
+            UserInfo info = map.get(userId);
+            if(info != null) {
+                NearUserVo vo = NearUserVo.init(info);
+                vos.add(vo);
+            }
+        }
+        return vos;
     }
 }
