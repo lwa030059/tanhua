@@ -12,4 +12,7 @@ public class User extends BasePojo {
     private Long id;
     private String mobile;
     private String password;
+
+    private String hxUser;      // 环信用户名
+    private String hxPassword;  // 环信密码
 }
