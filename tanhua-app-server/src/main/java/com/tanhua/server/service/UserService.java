@@ -1,8 +1,10 @@
 package com.tanhua.server.service;
 
+import com.tanhua.autoconfig.template.HuanXinTemplate;
 import com.tanhua.autoconfig.template.SmsTemplate;
 import com.tanhua.model.vo.ErrorResult;
 import com.tanhua.server.exception.BusinessException;
+import com.tanhua.commons.utils.Constants;
 import com.tanhua.utils.JwtUtils;
 import com.tanhua.dubbo.api.UserApi;
 import com.tanhua.model.domain.User;
@@ -25,6 +27,9 @@ public class UserService {
 
     @Autowired
     private RedisTemplate<String,String> redisTemplate;
+
+    @Autowired
+    private HuanXinTemplate huanXinTemplate;
 
     @DubboReference
     private UserApi userApi;
@@ -72,6 +77,16 @@ public class UserService {
             user.setId(userId);
             isNew = true;
         }
+
+        //注册环信用户
+        String hxUser = "hx"+user.getId();
+        Boolean create = huanXinTemplate.createUser(hxUser, Constants.INIT_PASSWORD);
+        if(create) {
+            user.setHxUser(hxUser);
+            user.setHxPassword(Constants.INIT_PASSWORD);
+            userApi.update(user);
+        }
+
         //6、通过JWT生成token(存入id和手机号码)
         Map tokenMap = new HashMap();
         tokenMap.put("id",user.getId());
