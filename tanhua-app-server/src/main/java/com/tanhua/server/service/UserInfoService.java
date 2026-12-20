@@ -5,8 +5,10 @@ import com.tanhua.autoconfig.template.OssTemplate;
 import com.tanhua.dubbo.api.UserInfoApi;
 import com.tanhua.model.domain.UserInfo;
 //import com.tanhua.model.vo.ErrorResult;
+import com.tanhua.model.vo.ErrorResult;
 import com.tanhua.model.vo.UserInfoVo;
 //import com.tanhua.server.exception.BusinessException;
+import com.tanhua.server.exception.BusinessException;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,7 +42,7 @@ public class UserInfoService {
         boolean detect = aipFaceTemplate.detect(imageUrl);
         //2.1 如果不包含人脸，抛出异常
         if(!detect) {
-            throw new RuntimeException("不包含人脸");
+            throw new BusinessException(ErrorResult.faceError());
         }else{
             //2.2 包含人脸，调用API更新
             UserInfo userInfo = new UserInfo();

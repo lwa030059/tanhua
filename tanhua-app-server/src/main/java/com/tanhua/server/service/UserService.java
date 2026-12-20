@@ -1,6 +1,8 @@
 package com.tanhua.server.service;
 
 import com.tanhua.autoconfig.template.SmsTemplate;
+import com.tanhua.model.vo.ErrorResult;
+import com.tanhua.server.exception.BusinessException;
 import com.tanhua.utils.JwtUtils;
 import com.tanhua.dubbo.api.UserApi;
 import com.tanhua.model.domain.User;
@@ -54,7 +56,7 @@ public class UserService {
         //2、对验证码进行校验（验证码是否存在，是否和输入的验证码一致）
         if(StringUtils.isEmpty(redisCode) || !redisCode.equals(code)) {
             //验证码无效
-            throw new RuntimeException("验证码错误");
+            throw new BusinessException(ErrorResult.loginError());
         }
         //3、删除redis中的验证码
         redisTemplate.delete("CHECK_CODE_" + phone);
