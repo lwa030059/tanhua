@@ -25,7 +25,7 @@ public class Constants {
     public static final String VIDEO_LIKE_HASHKEY = "VIDEO_LIKE";
 
     //访问用户
-    public static final String VISITORS = "VISITORS";
+    public static final String VISITORS_USER = "VISITOR_USER";
 
     //关注用户
     public static final String FOCUS_USER = "FOCUS_USER_{}_{}";
@@ -47,4 +47,7 @@ public class Constants {
 
     //用户不喜欢Redis的key
     public static final String USER_NOT_LIKE_KEY="USER_NOT_LIKE_SET_";
+
+    //关注用户的key
+    public static final String FOCUS_USER_KEY = "FOCUS_USER_KEY_";
 }

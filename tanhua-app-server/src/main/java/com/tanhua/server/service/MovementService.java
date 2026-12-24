@@ -5,11 +5,14 @@ import com.tanhua.autoconfig.template.OssTemplate;
 import com.tanhua.commons.utils.Constants;
 import com.tanhua.dubbo.api.MovementApi;
 import com.tanhua.dubbo.api.UserInfoApi;
+import com.tanhua.dubbo.api.VisitorsApi;
 import com.tanhua.model.domain.UserInfo;
 import com.tanhua.model.mongo.Movement;
+import com.tanhua.model.mongo.Visitors;
 import com.tanhua.model.vo.ErrorResult;
 import com.tanhua.model.vo.MovementsVo;
 import com.tanhua.model.vo.PageResult;
+import com.tanhua.model.vo.VisitorsVo;
 import com.tanhua.server.exception.BusinessException;
 import com.tanhua.server.interceptor.UserHolder;
 import org.apache.dubbo.config.annotation.DubboReference;
@@ -38,6 +41,9 @@ public class MovementService {
 
     @DubboReference
     private UserInfoApi userInfoApi;
+
+    @DubboReference
+    private VisitorsApi visitorsApi;
 
     /**
      * 发布动态
@@ -156,5 +162,33 @@ public class MovementService {
         }else {
             return null;
         }
+    }
+
+    //首页-访客列表
+    public List<VisitorsVo> queryVisitorsList() {
+        //1、查询访问时间
+        String key = Constants.VISITORS_USER;
+        String hashKey = String.valueOf(UserHolder.getUserId());
+        String value = (String) redisTemplate.opsForHash().get(key, hashKey);
+        Long date = StringUtils.isEmpty(value) ? null:Long.valueOf(value);
+        //2、调用API查询数据列表 List<Visitors>
+        List<Visitors> list =  visitorsApi.queryMyVisitors(date,UserHolder.getUserId());
+        if(CollUtil.isEmpty(list)) {
+            return new ArrayList<>();
+        }
+        //3、提取用户的id
+        List<Long> userIds = CollUtil.getFieldValues(list, "visitorUserId", Long.class);
+        //4、查看用户详情
+        Map<Long, UserInfo> map = userInfoApi.findByIds(userIds, null);
+        //5、构造返回
+        List<VisitorsVo> vos = new ArrayList<>();
+        for (Visitors visitors : list) {
+            UserInfo userInfo = map.get(visitors.getVisitorUserId());
+            if(userInfo != null) {
+                VisitorsVo vo = VisitorsVo.init(userInfo, visitors);
+                vos.add(vo);
+            }
+        }
+        return vos;
     }
 }
