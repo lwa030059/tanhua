@@ -1,7 +1,7 @@
 package com.tanhua.server.interceptor;
 
 import com.tanhua.model.domain.User;
-import com.tanhua.utils.JwtUtils;
+import com.tanhua.commons.utils.JwtUtils;
 import io.jsonwebtoken.Claims;
 import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
