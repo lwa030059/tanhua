@@ -26,4 +26,36 @@ public class SystemController {
     @Autowired
     private RedisTemplate<String,String> redisTemplate;
 
+    /**
+     * 生成图片验证码
+     */
+    @GetMapping("/verification")
+    public void verification(String uuid, HttpServletResponse response) throws IOException {
+        //1、通过工具类生成验证码对象（图片数据和验证码信息）
+        LineCaptcha captcha = CaptchaUtil.createLineCaptcha(299, 97);
+        String code = captcha.getCode();
+        //2、调用service，将验证码存入到redis
+        redisTemplate.opsForValue().set(Constants.CAP_CODE+uuid,code);
+        //3、通过输出流输出验证码
+        captcha.write(response.getOutputStream());
+    }
+
+    /**
+     * 用户登录
+     */
+    @PostMapping("/login")
+    public ResponseEntity login(@RequestBody Map map) {
+        Map retMap = adminService.login(map);
+        return ResponseEntity.ok(retMap);
+    }
+
+    /**
+     * 获取用户的信息
+     */
+    @PostMapping("/profile")
+    public ResponseEntity profile() {
+        AdminVo vo = adminService.profile();
+        return ResponseEntity.ok(vo);
+    }
+
 }
