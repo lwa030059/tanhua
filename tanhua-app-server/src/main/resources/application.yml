@@ -36,7 +36,12 @@ tanhua:
     appkey:
     clientId:
     clientSecret:
-  #默认推荐列表
+  # 默认推荐列表
   default:
     recommend:
       users: 2,3,8,10,18,20,24,29,27,32,36,37,56,64,75,88
+  # 默认支持最大的文件是1M
+  servlet:
+    multipart:
+      max-file-size: 30MB
+      max-request-size: 30MB

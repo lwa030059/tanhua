@@ -11,6 +11,7 @@ import com.tanhua.model.domain.Question;
 import com.tanhua.model.domain.UserInfo;
 import com.tanhua.model.dto.RecommendUserDto;
 import com.tanhua.model.mongo.RecommendUser;
+import com.tanhua.model.mongo.Visitors;
 import com.tanhua.model.vo.ErrorResult;
 import com.tanhua.model.vo.NearUserVo;
 import com.tanhua.model.vo.PageResult;
@@ -23,10 +24,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 @Service
 public class TanhuaService {
@@ -45,6 +44,9 @@ public class TanhuaService {
 
     @DubboReference
     private UserLocationApi userLocationApi;
+
+    @DubboReference
+    private VisitorsApi visitorsApi;
 
     @Autowired
     private HuanXinTemplate template;
@@ -112,6 +114,17 @@ public class TanhuaService {
         UserInfo userInfo = userInfoApi.findById(userId);
         //2、根据操作人id和查看的用户id，查询两者的推荐数据
         RecommendUser user = recommendUserApi.queryByUserId(userId,UserHolder.getUserId());
+
+        //构造访客数据，调用API保存
+        Visitors visitors = new Visitors();
+        visitors.setUserId(userId);
+        visitors.setVisitorUserId(UserHolder.getUserId());
+        visitors.setFrom("首页");
+        visitors.setDate(System.currentTimeMillis());
+        visitors.setVisitDate(new SimpleDateFormat("yyyyMMdd").format(new Date()));
+        visitors.setScore(user.getScore());
+        visitorsApi.save(visitors);
+
         //3、构造返回值
         return TodayBest.init(userInfo,user);
     }
