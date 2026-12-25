@@ -18,6 +18,7 @@ import com.tanhua.server.exception.BusinessException;
 import com.tanhua.server.interceptor.UserHolder;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -58,6 +59,7 @@ public class SmallVideosService {
      * @param videoThumbnail 封面图片文件
      * @param videoFile  视频文件
      */
+    @CacheEvict(value="videos",allEntries = true)  //清空缓存
     public void saveVideos(MultipartFile videoThumbnail, MultipartFile videoFile) throws IOException {
 
         if(videoFile.isEmpty() || videoThumbnail.isEmpty()) {
@@ -85,6 +87,7 @@ public class SmallVideosService {
     }
 
     //查询视频列表
+    //分页列表存入缓存，发布视频删除缓存
     @Cacheable(
             value="videos",
             key = "T(com.tanhua.server.interceptor.UserHolder).getUserId()+'_'+#page+'_'+#pagesize")  //userid _ page_pagesize
